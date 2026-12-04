@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """bukkoware — 洗練されたぶっ壊れデザイン
 
-Instagramストーリーズ向けの「通常のデザインルールから逸脱したレイアウト」を
+SNS向け画像の「通常のデザインルールから逸脱したレイアウト」を
 再現する生成器。決まりの正本は DESIGN.md。
 
 使い方:
@@ -67,13 +67,13 @@ BOLD = find_font("BUKKOWARE_FONT_BOLD", BOLD_CANDIDATES, "Noto Sans CJK JP:style
 REGULAR = find_font("BUKKOWARE_FONT_REGULAR", REGULAR_CANDIDATES, "Noto Sans CJK JP")
 
 
-def load_bg(path):
+def load_bg(path, w, h):
     base = Image.open(path).convert("RGB")
-    scale = max(W / base.size[0], H / base.size[1])
+    scale = max(w / base.size[0], h / base.size[1])
     base = base.resize((int(base.size[0] * scale) + 1, int(base.size[1] * scale) + 1), Image.LANCZOS)
-    left = (base.size[0] - W) // 2
-    top = (base.size[1] - H) // 2
-    return base.crop((left, top, left + W, top + H)).convert("RGBA")
+    left = (base.size[0] - w) // 2
+    top = (base.size[1] - h) // 2
+    return base.crop((left, top, left + w, top + h)).convert("RGBA")
 
 
 def layer_text(text, size, color, bold=True, alpha=255, shadow=True):
@@ -95,7 +95,8 @@ def place(img, layer, x, y, angle=0):
 
 
 def render(cfg, out):
-    img = load_bg(cfg["bg"])
+    w, h = cfg.get("size", [W, H])
+    img = load_bg(cfg["bg"], w, h)
 
     ghost = cfg.get("ghost", "")
     if ghost:

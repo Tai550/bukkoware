@@ -36,7 +36,7 @@ python3 bukkoware.py examples/sample.json output.png
 | `edge_text` | 左端に縦に流す短い文 `{text, size, x, y}` |
 | `lines` | 下部の本文行。各 `{text, size, x, y, angle, color, bold}` |
 
-色は `white` / `gray` / `red` / `yellow` / `navy` から選びます。
+色は `white` / `gray` / `red` / `yellow` / `navy` の色名か、`"#FF8800"` のような16進数、`[255, 136, 0]` のようなRGB配列で指定できます。バッジの色は `badge_color` / `badge_text_color`、透かしの色は `ghost_color` で変えられます。
 
 ## デザインの要点
 

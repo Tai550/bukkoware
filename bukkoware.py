@@ -67,6 +67,15 @@ BOLD = find_font("BUKKOWARE_FONT_BOLD", BOLD_CANDIDATES, "Noto Sans CJK JP:style
 REGULAR = find_font("BUKKOWARE_FONT_REGULAR", REGULAR_CANDIDATES, "Noto Sans CJK JP")
 
 
+def resolve_color(color):
+    """色名 / '#RRGGBB' / [r, g, b] のどれでもRGBタプルに直す。"""
+    if isinstance(color, (list, tuple)):
+        return tuple(int(c) for c in color)
+    if isinstance(color, str) and color.startswith("#") and len(color) == 7:
+        return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+    return COLORS[color]
+
+
 def load_bg(path, w, h):
     base = Image.open(path).convert("RGB")
     scale = max(w / base.size[0], h / base.size[1])
@@ -84,7 +93,7 @@ def layer_text(text, size, color, bold=True, alpha=255, shadow=True):
     d = ImageDraw.Draw(layer)
     if shadow:
         d.text((28, 8), text, font=f, fill=(0, 0, 0, 170))
-    d.text((25, 5), text, font=f, fill=COLORS[color] + (alpha,))
+    d.text((25, 5), text, font=f, fill=resolve_color(color) + (alpha,))
     return layer
 
 
@@ -102,17 +111,17 @@ def render(cfg, out):
     if ghost:
         gf = ImageFont.truetype(BOLD, 900)
         layer = Image.new("RGBA", (1100, 1100), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).text((100, 80), ghost, font=gf, fill=COLORS["white"] + (42,))
+        ImageDraw.Draw(layer).text((100, 80), ghost, font=gf, fill=resolve_color(cfg.get("ghost_color", "white")) + (42,))
         place(img, layer, cfg.get("ghost_x", 60), cfg.get("ghost_y", 430))
 
     badge = cfg.get("badge_lines", [])
     if badge:
         layer = Image.new("RGBA", (340, 340), (0, 0, 0, 0))
         bd = ImageDraw.Draw(layer)
-        bd.ellipse([10, 10, 330, 330], fill=COLORS["red"] + (255,))
+        bd.ellipse([10, 10, 330, 330], fill=resolve_color(cfg.get("badge_color", "red")) + (255,))
         f = ImageFont.truetype(BOLD, 62)
         for i, line in enumerate(badge):
-            bd.text((62, 108 + i * 70), line, font=f, fill=COLORS["yellow"] + (255,))
+            bd.text((62, 108 + i * 70), line, font=f, fill=resolve_color(cfg.get("badge_text_color", "yellow")) + (255,))
         place(img, layer, 30, 40, angle=-18)
 
     for fr in cfg.get("fragments", []):
@@ -128,7 +137,7 @@ def render(cfg, out):
         cd = ImageDraw.Draw(col)
         for i, ch in enumerate(v["text"]):
             cd.text((23, 10 + i * step + 3), ch, font=f, fill=(0, 0, 0, 170))
-            cd.text((20, 10 + i * step), ch, font=f, fill=COLORS[v.get("color", "red")] + (255,))
+            cd.text((20, 10 + i * step), ch, font=f, fill=resolve_color(v.get("color", "red")) + (255,))
         place(img, col, v["x"], v["y"], v.get("angle", 0))
 
     e = cfg.get("edge_text")
@@ -140,7 +149,7 @@ def render(cfg, out):
         layer = Image.new("RGBA", (w + 30, size + 22), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
         d.text((3, 3), e["text"], font=f, fill=(0, 0, 0, 170))
-        d.text((0, 0), e["text"], font=f, fill=COLORS["gray"] + (255,))
+        d.text((0, 0), e["text"], font=f, fill=resolve_color(e.get("color", "gray")) + (255,))
         place(img, layer, e["x"], e["y"], angle=-90)
 
     for ln in cfg.get("lines", []):
